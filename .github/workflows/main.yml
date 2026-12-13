@@ -1,0 +1,57 @@
+name: Build and Deploy Code
+on: [push , pull_request]
+jobs:
+  jobs_name_1:
+    env:
+      DATABASE_HOSTNAME: localhost
+      DATABASE_PORT: 5432
+      DATABASE_NAME: fastapi_projects_test
+      DATABASE_USERNAME: ${{ secrets.DATABASE_USERNAME }}
+      DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fastapi_projects_test
+          POSTGRES_USER: ${{ secrets.DATABASE_USERNAME }}
+          POSTGRES_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: pulling git repo
+        uses: actions/checkout@v2
+      - name: say hi to baglan
+        run: echo "hello Baglan"
+
+
+      - name: setup python
+        uses: actions/setup-python@v2
+        with:
+          python-version: 3.13
+
+      - name: updating pip
+        run: python -m pip install --upgrade pip
+      - name: installing all requirments
+        run: pip install -r requirments.txt
+      - name: adding step pytest
+        run: |
+          
+          pip install pytest httpx
+          pytest
+
+
+
+
+
+
+
+
+
