@@ -32,8 +32,32 @@ jobs:
         run: |
           pwd
           ls -la
-          find . -name "requirments.txt"
-          
+          find . -iname "*requirement*.txt"
 
-      - name: Install requirments.txt
+      - name: Install requirements
         run: pip install -r requirments.txt
+
+      - name: Install ngrok
+        run: |
+          curl -sSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc \
+            | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
+          echo "deb https://ngrok-agent.s3.amazonaws.com buster main" \
+            | sudo tee /etc/apt/sources.list.d/ngrok.list
+          sudo apt update
+          sudo apt install -y ngrok
+
+      - name: Configure ngrok
+        run: ngrok config add-authtoken "$NGROK_AUTH_TOKEN"
+        env:
+          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+
+      - name: Start FastAPI and ngrok
+        env:
+          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+        run: |
+          nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+          sleep 5
+          nohup ngrok http 8000 --log stdout > ngrok.log 2>&1 &
+          sleep 10
+          cat ngrok.log
+          curl -f http://127.0.0.1:8000/
