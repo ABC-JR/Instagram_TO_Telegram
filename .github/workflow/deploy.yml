@@ -19,3 +19,5 @@ jobs:
           printf '%s' "$ENV_FILE" > .env
         env:
           ENV_FILE: ${{ secrets.ENV_FILE }}
+
+      - name: Installing all
